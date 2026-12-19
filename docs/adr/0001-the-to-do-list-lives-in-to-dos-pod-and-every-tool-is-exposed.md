@@ -24,6 +24,8 @@ as semantic HTML, from one Twig template that `list_todos` renders for the model
 
 - An item is named by its number; a number another agent read may be stale, so the prompt
   tells To-do to read the list before it changes an item it is unsure of.
+- `remove_todo` names the item by its number and its text, so the signed interrupt carries
+  the item the user confirmed: if the list changed before the answer, nothing is removed.
 - The checklist redraws from the pod on each tool call of its own zone; a change another
   agent made shows when To-do's zone is opened.
 - The user cannot tick an item off on the page yet: a click would go around the agent,

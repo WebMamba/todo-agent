@@ -93,12 +93,39 @@ final class TodoAgentTest extends WebTestCase
         $conversation = Uuid::v7();
         $this->ask('todo', $conversation, 'Buy rope', [$this->calls(['add_todo', ['text' => 'Buy rope']]), [new TextDelta('Added.')]]);
 
-        $asked = $this->ask('todo', $conversation, 'Remove it', [$this->calls(['remove_todo', ['number' => 1]])]);
+        $asked = $this->ask('todo', $conversation, 'Remove it', [$this->calls(['remove_todo', ['number' => 1, 'text' => 'Buy rope']])]);
         self::assertSame('Remove item 1, "Buy rope", from the to-do list?', $asked[0]->question);
         self::assertSame([['Buy rope', false]], $this->items());
 
         $this->ask('todo', $conversation, null, [[new TextDelta('Removed.')]], [['id' => $asked[0]->id, 'payload' => ['approved' => true]]]);
         self::assertSame([], $this->items());
+    }
+
+    public function testAnItemIsNotRemovedIfTheListChangedBeforeTheUserAnswered(): void
+    {
+        $conversation = Uuid::v7();
+        $this->ask('todo', $conversation, 'Buy rope, call the harbour', [$this->calls(['add_todo', ['text' => 'Buy rope']], ['add_todo', ['text' => 'Call the harbour']]), [new TextDelta('Added.')]]);
+        $asked = $this->ask('todo', $conversation, 'Remove the first', [$this->calls(['remove_todo', ['number' => 1, 'text' => 'Buy rope']])]);
+
+        $pods = self::getContainer()->get(Pods::class);
+        self::assertInstanceOf(Pods::class, $pods);
+        $todos = $pods->load(TodoList::class);
+        $todos->remove(1);
+        $pods->keep($todos);
+
+        $this->ask('todo', $conversation, null, [[new TextDelta('The list changed.')]], [['id' => $asked[0]->id, 'payload' => ['approved' => true]]]);
+
+        self::assertSame([['Call the harbour', false]], $this->items());
+    }
+
+    public function testRemovingAnItemByAStaleTextAsksNothingAndRemovesNothing(): void
+    {
+        $this->ask('todo', Uuid::v7(), 'Buy rope', [$this->calls(['add_todo', ['text' => 'Buy rope']]), [new TextDelta('Added.')]]);
+
+        $asked = $this->ask('todo', Uuid::v7(), 'Remove the rope', [$this->calls(['remove_todo', ['number' => 1, 'text' => 'Call the harbour']]), [new TextDelta('Let me read it again.')]]);
+
+        self::assertSame([], $asked);
+        self::assertSame([['Buy rope', false]], $this->items());
     }
 
     public function testAnotherAgentUsesTheListOnlyOnceTheUserAllowsIt(): void
