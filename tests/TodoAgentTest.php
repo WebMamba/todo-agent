@@ -25,8 +25,8 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Uid\UuidV7;
+use WebMamba\TodoAgent\Pod\Todo;
 use WebMamba\TodoAgent\Tests\Fixtures\ScriptedPlatform;
-use WebMamba\TodoAgent\TodoList;
 
 final class TodoAgentTest extends WebTestCase
 {
@@ -60,7 +60,7 @@ final class TodoAgentTest extends WebTestCase
     {
         $asked = $this->ask('todo', Uuid::v7(), 'Buy rope and call the harbour; I bought the rope.', [
             $this->calls(['add_todo', ['text' => 'Buy rope']], ['add_todo', ['text' => 'Call the harbour']]),
-            $this->calls(['check_todo', ['number' => 1]]),
+            $this->calls(['check_todo', ['id' => 1]]),
             [new TextDelta('Done.')],
         ]);
 
@@ -78,14 +78,14 @@ final class TodoAgentTest extends WebTestCase
 
     public function testListTodosGivesTheListAsSemanticHtml(): void
     {
-        $this->ask('todo', Uuid::v7(), 'Buy rope, done', [$this->calls(['add_todo', ['text' => 'Buy rope']], ['add_todo', ['text' => 'Call the harbour']], ['check_todo', ['number' => 1]]), [new TextDelta('Done.')]]);
+        $this->ask('todo', Uuid::v7(), 'Buy rope, done', [$this->calls(['add_todo', ['text' => 'Buy rope']], ['add_todo', ['text' => 'Call the harbour']], ['check_todo', ['id' => 1]]), [new TextDelta('Done.')]]);
 
         $this->ask('todo', Uuid::v7(), 'What is left?', [$this->calls(['list_todos', []]), [new TextDelta('Call the harbour.')]]);
 
         $last = end(ScriptedPlatform::$calls);
         $input = json_encode(false === $last ? null : $last['input'], \JSON_THROW_ON_ERROR);
-        self::assertStringContainsString('<li class=\"todo-item todo-item--done\"><input type=\"checkbox\" disabled checked> <span>Buy rope<\/span><\/li>', $input);
-        self::assertStringContainsString('<li class=\"todo-item\"><input type=\"checkbox\" disabled> <span>Call the harbour<\/span><\/li>', $input);
+        self::assertStringContainsString('<li class=\"todo-item todo-item--done\" data-id=\"1\"><input type=\"checkbox\" disabled checked> <span>Buy rope<\/span><\/li>', $input);
+        self::assertStringContainsString('<li class=\"todo-item\" data-id=\"2\"><input type=\"checkbox\" disabled> <span>Call the harbour<\/span><\/li>', $input);
     }
 
     public function testRemovingAnItemAsksTheUserFirst(): void
@@ -93,39 +93,36 @@ final class TodoAgentTest extends WebTestCase
         $conversation = Uuid::v7();
         $this->ask('todo', $conversation, 'Buy rope', [$this->calls(['add_todo', ['text' => 'Buy rope']]), [new TextDelta('Added.')]]);
 
-        $asked = $this->ask('todo', $conversation, 'Remove it', [$this->calls(['remove_todo', ['number' => 1, 'text' => 'Buy rope']])]);
-        self::assertSame('Remove item 1, "Buy rope", from the to-do list?', $asked[0]->question);
+        $asked = $this->ask('todo', $conversation, 'Remove it', [$this->calls(['remove_todo', ['id' => 1]])]);
+        self::assertSame('Remove "Buy rope" from the to-do list?', $asked[0]->question);
         self::assertSame([['Buy rope', false]], $this->items());
 
         $this->ask('todo', $conversation, null, [[new TextDelta('Removed.')]], [['id' => $asked[0]->id, 'payload' => ['approved' => true]]]);
         self::assertSame([], $this->items());
     }
 
-    public function testAnItemIsNotRemovedIfTheListChangedBeforeTheUserAnswered(): void
+    public function testAnItemRemovedBeforeTheUserAnsweredIsNotMistakenForAnother(): void
     {
         $conversation = Uuid::v7();
         $this->ask('todo', $conversation, 'Buy rope, call the harbour', [$this->calls(['add_todo', ['text' => 'Buy rope']], ['add_todo', ['text' => 'Call the harbour']]), [new TextDelta('Added.')]]);
-        $asked = $this->ask('todo', $conversation, 'Remove the first', [$this->calls(['remove_todo', ['number' => 1, 'text' => 'Buy rope']])]);
+        $asked = $this->ask('todo', $conversation, 'Remove the rope', [$this->calls(['remove_todo', ['id' => 1]])]);
 
         $pods = self::getContainer()->get(Pods::class);
         self::assertInstanceOf(Pods::class, $pods);
-        $todos = $pods->load(TodoList::class);
-        $todos->remove(1);
-        $pods->keep($todos);
+        $pod = $pods->of('todo');
+        $pod->remove($pod->find(Todo::class, 1) ?? self::fail('No item 1.'));
+        $pods->keep($pod);
 
-        $this->ask('todo', $conversation, null, [[new TextDelta('The list changed.')]], [['id' => $asked[0]->id, 'payload' => ['approved' => true]]]);
+        $this->ask('todo', $conversation, null, [[new TextDelta('It was gone.')]], [['id' => $asked[0]->id, 'payload' => ['approved' => true]]]);
 
         self::assertSame([['Call the harbour', false]], $this->items());
     }
 
-    public function testRemovingAnItemByAStaleTextAsksNothingAndRemovesNothing(): void
+    public function testAnItemThatIsNotOnTheListAsksNothing(): void
     {
-        $this->ask('todo', Uuid::v7(), 'Buy rope', [$this->calls(['add_todo', ['text' => 'Buy rope']]), [new TextDelta('Added.')]]);
-
-        $asked = $this->ask('todo', Uuid::v7(), 'Remove the rope', [$this->calls(['remove_todo', ['number' => 1, 'text' => 'Call the harbour']]), [new TextDelta('Let me read it again.')]]);
+        $asked = $this->ask('todo', Uuid::v7(), 'Remove the rope', [$this->calls(['remove_todo', ['id' => 9]]), [new TextDelta('Let me read it again.')]]);
 
         self::assertSame([], $asked);
-        self::assertSame([['Buy rope', false]], $this->items());
     }
 
     public function testAnotherAgentUsesTheListOnlyOnceTheUserAllowsIt(): void
@@ -148,7 +145,7 @@ final class TodoAgentTest extends WebTestCase
 
     public function testTheZoneShowsTheListFromThePod(): void
     {
-        $this->ask('todo', Uuid::v7(), 'Buy rope', [$this->calls(['add_todo', ['text' => 'Buy rope']], ['check_todo', ['number' => 1]]), [new TextDelta('Added.')]]);
+        $this->ask('todo', Uuid::v7(), 'Buy rope', [$this->calls(['add_todo', ['text' => 'Buy rope']], ['check_todo', ['id' => 1]]), [new TextDelta('Added.')]]);
 
         $page = $this->client->request('GET', '/todo');
 
@@ -220,6 +217,6 @@ final class TodoAgentTest extends WebTestCase
         $pods = self::getContainer()->get(Pods::class);
         self::assertInstanceOf(Pods::class, $pods);
 
-        return array_map(static fn ($todo): array => [$todo->text, $todo->done], $pods->load(TodoList::class)->items);
+        return array_map(static fn (Todo $todo): array => [$todo->text, $todo->done], $pods->of('todo')->getRepository(Todo::class)->findBy([], ['id' => 'ASC']));
     }
 }

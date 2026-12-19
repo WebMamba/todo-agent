@@ -8,6 +8,7 @@
     "license": "MIT",
     "require": {
         "php": ">=8.4",
+        "doctrine/orm": "^3.8",
         "symfony/ai-agent": "^1.0@beta",
         "symfony/ai-anthropic-platform": "^1.0@beta",
         "symfony/ai-platform": "^1.0@beta",

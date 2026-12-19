@@ -1,3 +1,5 @@
+> Amended by [0002](0002-an-item-is-an-entity-of-the-pod-named-by-its-id.md): an item is a `Todo` entity, named by its id, not by its number.
+
 # The to-do list lives in To-do's pod, and every tool is exposed
 
 To-do keeps the user's list in its pod (Crew's ADR 0073), not in a shared state: a list

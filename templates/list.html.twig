@@ -1,10 +1,10 @@
 {# The to-do list as semantic HTML: what the zone shows, and what list_todos gives any agent. #}
-{% if todos.items is empty %}
+{% if todos is empty %}
 <p class="todo-empty">The to-do list is empty.</p>
 {% else %}
 <ol class="todo-list">
-{% for todo in todos.items %}
-    <li class="todo-item{{ todo.done ? ' todo-item--done' }}"><input type="checkbox" disabled{{ todo.done ? ' checked' }}> <span>{{ todo.text }}</span></li>
+{% for todo in todos %}
+    <li class="todo-item{{ todo.done ? ' todo-item--done' }}" data-id="{{ todo.id }}"><input type="checkbox" disabled{{ todo.done ? ' checked' }}> <span>{{ todo.text }}</span></li>
 {% endfor %}
 </ol>
 {% endif %}

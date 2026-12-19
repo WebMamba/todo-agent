@@ -7,9 +7,10 @@ allows it.
 
 ## What it shows
 
-- **A pod with a contract**: the list is a `TodoList` its manifest declares under `pod`;
-  its tools get it as an argument, and Crew keeps it in `var/pods/todo.sqlite`, refusing
-  an item with no text.
+- **A pod with a contract**: the list is the `Todo` entity in `src/Pod`, which its manifest
+  names under `pod`; its tools get the pod as an entity manager, and Crew keeps it in
+  `var/pods/todo.sqlite`, a `todos` table any SQLite tool reads, refusing an item with no
+  text.
 - **Exposed tools**: `list_todos`, `add_todo`, `check_todo` and `remove_todo` are offered to
   every other agent as `todo_list_todos`…; the first call asks the user once, always, or
   refuse.
@@ -46,4 +47,4 @@ key.
 ## Words and decisions
 
 The words are in [`CONTEXT.md`](CONTEXT.md), the decisions in [`docs/adr/`](docs/adr).
-Crew's own decisions on pods are its ADRs 0073, 0074 and 0075.
+Crew's own decisions on pods are its ADRs 0073, 0074, 0075 and 0078.

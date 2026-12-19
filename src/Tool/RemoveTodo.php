@@ -6,11 +6,12 @@ namespace WebMamba\TodoAgent\Tool;
 
 use Crew\Interrupt\Answer;
 use Crew\Interrupt\InterruptingTool;
+use Crew\Pod\Pod;
 use Crew\Pod\Pods;
 use Symfony\AI\Agent\Toolbox\Attribute\AsTool;
-use WebMamba\TodoAgent\TodoList;
+use WebMamba\TodoAgent\Pod\Todo;
 
-#[AsTool('remove_todo', 'Removes an item from the to-do list, named by its number and its text as the list shows them. The user is always asked to confirm first: call it directly, do not ask in text before.')]
+#[AsTool('remove_todo', 'Removes an item from the to-do list. The user is always asked to confirm first: call it directly, do not ask in text before.')]
 final readonly class RemoveTodo implements InterruptingTool
 {
     public function __construct(
@@ -19,22 +20,18 @@ final readonly class RemoveTodo implements InterruptingTool
     }
 
     /**
-     * @param int    $number the item's number in the list, from 1
-     * @param string $text   the item's text, as the list shows it
+     * @param int $id the item's id, its data-id in the list
      */
-    public function __invoke(int $number, string $text, TodoList $todos): string
+    public function __invoke(int $id, Pod $pod): string
     {
-        $todo = $todos->item($number);
-
-        return null === $todo ? $todos->missing($number) : \sprintf('Item %d is "%s", not "%s": read the list again. Nothing was removed.', $number, $todo->text, $text);
+        return \sprintf('There is no item %d on the to-do list: read it again.', $id);
     }
 
     public function interrupt(string $tool, array $arguments): ?string
     {
-        [$number, $text] = self::itemIn($arguments);
-        $todo = $this->pods->load(TodoList::class)->item($number);
+        $todo = $this->pods->of('todo')->find(Todo::class, self::idIn($arguments));
 
-        return null === $todo || $todo->text !== $text ? null : \sprintf('Remove item %d, "%s", from the to-do list?', $number, $todo->text);
+        return null === $todo ? null : \sprintf('Remove "%s" from the to-do list?', $todo->text);
     }
 
     public function resume(string $tool, array $arguments, Answer $answer): string
@@ -43,25 +40,23 @@ final readonly class RemoveTodo implements InterruptingTool
             return 'The user kept the item: nothing was removed.';
         }
 
-        [$number, $text] = self::itemIn($arguments);
-        $todos = $this->pods->load(TodoList::class);
-        if ($todos->item($number)?->text !== $text) {
-            return \sprintf('The list changed before the user answered: item %d is no longer "%s". Nothing was removed.', $number, $text);
+        $pod = $this->pods->of('todo');
+        $todo = $pod->find(Todo::class, self::idIn($arguments));
+        if (null === $todo) {
+            return 'The item was removed before the user answered.';
         }
 
-        $todos->remove($number);
-        $this->pods->keep($todos);
+        $pod->remove($todo);
+        $this->pods->keep($pod);
 
-        return \sprintf('Removed item %d: "%s".', $number, $text);
+        return \sprintf('Removed "%s".', $todo->text);
     }
 
     /**
      * @param array<string, mixed> $arguments
-     *
-     * @return array{int, string}
      */
-    private static function itemIn(array $arguments): array
+    private static function idIn(array $arguments): int
     {
-        return [\is_int($arguments['number'] ?? null) ? $arguments['number'] : 0, \is_string($arguments['text'] ?? null) ? $arguments['text'] : ''];
+        return \is_int($arguments['id'] ?? null) ? $arguments['id'] : 0;
     }
 }

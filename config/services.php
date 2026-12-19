@@ -12,7 +12,6 @@ return static function (ContainerConfigurator $container): void {
         ->load('WebMamba\\TodoAgent\\', '../src/')
             ->exclude([
                 '../src/TodoAgentBundle.php',
-                '../src/Todo.php',
-                '../src/TodoList.php',
+                '../src/Pod/',
             ]);
 };
