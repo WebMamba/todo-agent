@@ -1,0 +1,51 @@
+{
+    "name": "webmamba/todo-agent",
+    "description": "To-do, a to-do list agent for Crew: the list lives in its own pod, beside the chat, and the other agents of the crew use it with the user's grant.",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-ux"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "symfony/ai-agent": "^1.0@beta",
+        "symfony/ai-anthropic-platform": "^1.0@beta",
+        "symfony/ai-platform": "^1.0@beta",
+        "symfony/config": "^8.0",
+        "symfony/dependency-injection": "^8.0",
+        "symfony/framework-bundle": "^8.0",
+        "symfony/http-kernel": "^8.0",
+        "symfony/ux-live-component": "^3.0",
+        "symfony/ux-twig-component": "^3.0",
+        "symfony/validator": "^8.0",
+        "twig/twig": "^3.0",
+        "webmamba/crew-cockpit": "@dev",
+        "webmamba/crew-harness": "@dev",
+        "webmamba/crew-interrupt": "@dev",
+        "webmamba/crew-pod": "@dev"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.0",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^12.0",
+        "symfony/ai-doctrine-message-store": "^1.0@beta",
+        "symfony/browser-kit": "^8.0",
+        "symfony/css-selector": "^8.0",
+        "symfony/yaml": "^8.0"
+    },
+    "repositories": [
+        {"type": "path", "url": "../crew/packages/*"}
+    ],
+    "autoload": {
+        "psr-4": {
+            "WebMamba\\TodoAgent\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "WebMamba\\TodoAgent\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

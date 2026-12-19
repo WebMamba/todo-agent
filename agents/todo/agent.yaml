@@ -1,0 +1,11 @@
+slug: todo
+name: To-do
+description: Keeps your to-do list, and lets the other agents of your crew add to it.
+icon: '@webmamba/todo-agent/icon.svg'
+tools: [list_todos, add_todo, check_todo, remove_todo]
+pod:
+    todos: WebMamba\TodoAgent\TodoList
+exposes: [list_todos, add_todo, check_todo, remove_todo]
+template: '@TodoAgent/zone.html.twig'
+chat:
+    position: right

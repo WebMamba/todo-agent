@@ -1,0 +1,14 @@
+{
+    "name": "@webmamba/todo-agent",
+    "description": "To-do's zone: the to-do list beside the chat.",
+    "license": "MIT",
+    "private": true,
+    "type": "module",
+    "peerDependencies": {
+        "@symfony/ux-live-component": "^2.0"
+    },
+    "symfony": {
+        "controllers": {},
+        "importmap": {}
+    }
+}
