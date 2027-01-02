@@ -1,4 +1,4 @@
-{# The list beside the chat, read from To-do's pod: redrawn after each tool call, whoever made it. #}
+{# The list, read from To-do's pod: redrawn after each tool call, whoever made it. #}
 <section {{ attributes.defaults({class: 'todo-checklist', 'data-action': 'ag-ui:tool-call-result@document->live#$render ag-ui:run-finished@document->live#$render'}) }}>
     <h2 class="todo-title">To do</h2>
     {% include '@TodoAgent/list.html.twig' with { todos: this.todos } only %}

@@ -1,6 +1,6 @@
 {
     "name": "webmamba/todo-agent",
-    "description": "To-do, a to-do list agent for Crew: the list lives in its own pod, beside the chat, and the other agents of the crew use it with the user's grant.",
+    "description": "To-do, a to-do list agent for Crew: the list lives in its own pod, and the other agents of the crew use it with the user's grant.",
     "type": "symfony-bundle",
     "keywords": [
         "symfony-ux"
@@ -9,9 +9,9 @@
     "require": {
         "php": ">=8.4",
         "doctrine/orm": "^3.8",
-        "symfony/ai-agent": "^1.0@beta",
-        "symfony/ai-anthropic-platform": "^1.0@beta",
-        "symfony/ai-platform": "^1.0@beta",
+        "symfony/ai-agent": "dev-main as 1.0.0-beta2",
+        "symfony/ai-anthropic-platform": "dev-main as 1.0.0-beta2",
+        "symfony/ai-platform": "dev-main as 1.0.0-beta2",
         "symfony/config": "^8.0",
         "symfony/dependency-injection": "^8.0",
         "symfony/framework-bundle": "^8.0",
@@ -29,7 +29,7 @@
         "friendsofphp/php-cs-fixer": "^3.0",
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^12.0",
-        "symfony/ai-doctrine-message-store": "^1.0@beta",
+        "symfony/ai-doctrine-message-store": "dev-main as 1.0.0-beta2",
         "symfony/browser-kit": "^8.0",
         "symfony/css-selector": "^8.0",
         "symfony/yaml": "^8.0"
