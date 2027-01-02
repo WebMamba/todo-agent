@@ -7,5 +7,3 @@ pod:
     entities: ../../src/Pod
 exposes: [list_todos, add_todo, check_todo, remove_todo]
 template: '@TodoAgent/zone.html.twig'
-chat:
-    position: right

@@ -15,7 +15,7 @@ allows it.
   every other agent as `todo_list_todos`…; the first call asks the user once, always, or
   refuse.
 - **An interrupt**: `remove_todo` asks the user before it removes an item.
-- **An agent template**: the list beside the chat, a Live Component that reads the pod and
+- **An agent template**: the list, a Live Component that reads the pod and
   redraws after each tool call.
 - **Semantic HTML**: `list_todos` gives any agent the list as the zone shows it.
 

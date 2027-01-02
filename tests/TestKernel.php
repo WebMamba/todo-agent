@@ -97,6 +97,7 @@ final class TestKernel extends Kernel
     {
         $routes->import(__DIR__.'/../vendor/webmamba/crew-cockpit/config/routes.php');
         $routes->import(__DIR__.'/../vendor/webmamba/crew-harness-bundle/config/routes.php');
+        $routes->import(__DIR__.'/../vendor/webmamba/crew-conversation/config/routes.php');
         $routes->import(__DIR__.'/../vendor/symfony/ux-live-component/config/routes.php')->prefix('/_components');
     }
 
